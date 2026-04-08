@@ -17,6 +17,7 @@ spec:
         porter.prometheus/scrape: "true"
         porter.prometheus/port: "{{ .Values.port }}"
         porter.prometheus/path: "/metrics"
+        porter.prometheus/scrape-interval: "{{ .Values.pollIntervalSeconds }}s"
     spec:
       containers:
         - name: sqs-exporter
