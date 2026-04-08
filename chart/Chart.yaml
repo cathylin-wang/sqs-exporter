@@ -1,0 +1,5 @@
+apiVersion: v2
+name: sqs-exporter
+description: Prometheus exporter for Amazon SQS queue depth (polls SQS directly, no CloudWatch)
+version: 0.1.0
+appVersion: "0.1.0"

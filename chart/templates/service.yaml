@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ .Release.Name }}-sqs-exporter
+  labels:
+    app: sqs-exporter
+spec:
+  ports:
+    - port: {{ .Values.port }}
+      targetPort: metrics
+      name: metrics
+  selector:
+    app: sqs-exporter

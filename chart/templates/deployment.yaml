@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Release.Name }}-sqs-exporter
+  labels:
+    app: sqs-exporter
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: sqs-exporter
+  template:
+    metadata:
+      labels:
+        app: sqs-exporter
+      annotations:
+        porter.prometheus/scrape: "true"
+        porter.prometheus/port: "{{ .Values.port }}"
+        porter.prometheus/path: "/metrics"
+    spec:
+      containers:
+        - name: sqs-exporter
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.port }}
+              name: metrics
+          env:
+            - name: SQS_QUEUE_URLS
+              value: {{ .Values.sqsQueueUrls | quote }}
+            - name: AWS_REGION
+              value: {{ .Values.aws.region | quote }}
+            - name: AWS_ACCESS_KEY_ID
+              value: {{ .Values.aws.accessKeyId | quote }}
+            - name: AWS_SECRET_ACCESS_KEY
+              value: {{ .Values.aws.secretAccessKey | quote }}
+            {{- if .Values.aws.sessionToken }}
+            - name: AWS_SESSION_TOKEN
+              value: {{ .Values.aws.sessionToken | quote }}
+            {{- end }}
+            - name: POLL_INTERVAL_SECONDS
+              value: {{ .Values.pollIntervalSeconds | quote }}
+            - name: PORT
+              value: {{ .Values.port | quote }}
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: metrics
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /healthz
+              port: metrics
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}

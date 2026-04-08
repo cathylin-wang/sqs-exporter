@@ -1,0 +1,24 @@
+image:
+  repository: ""
+  tag: latest
+  pullPolicy: Always
+
+aws:
+  region: us-east-1
+  accessKeyId: ""
+  secretAccessKey: ""
+  sessionToken: ""
+
+sqsQueueUrls: ""
+
+pollIntervalSeconds: 10
+
+port: 9106
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 100m
+    memory: 128Mi
